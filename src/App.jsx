@@ -88,39 +88,17 @@ function TvkLeaderMark({ className = '' }) {
 
 function MemberLogin({ onLogin }) {
   const [mobile, setMobile] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [votingLocationName, setVotingLocationName] = useState('');
-  const [registrationRequired, setRegistrationRequired] = useState(false);
-  const [otp, setOtp] = useState('');
-  const [step, setStep] = useState('mobile');
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const [devOtp, setDevOtp] = useState('');
 
-  async function sendOtp(e) {
+  async function login(e) {
     e.preventDefault(); setBusy(true); setError('');
     try {
-      const { data } = await api.post('/auth/send-otp', {
-        mobile,
-        ...(registrationRequired ? { fullName, votingLocationName } : {})
-      });
-      setDevOtp(data.devOtp || '');
-      setMessage(data.message); setStep('otp');
-    } catch (err) {
-      if (err.response?.data?.code === 'REGISTRATION_REQUIRED') setRegistrationRequired(true);
-      setError(err.response?.data?.error || 'Unable to send OTP.');
-    }
-    finally { setBusy(false); }
-  }
-
-  async function verifyOtp(e) {
-    e.preventEvent?.();
-    e.preventDefault(); setBusy(true); setError('');
-    try {
-      await api.post('/auth/verify-otp', { mobile, otp });
+      await api.post('/auth/login', { mobile });
       onLogin();
-    } catch (err) { setError(err.response?.data?.error || 'Unable to verify OTP.'); }
+    } catch (err) {
+      setError(err.response?.data?.error || 'Unable to sign in.');
+    }
     finally { setBusy(false); }
   }
 
@@ -132,44 +110,25 @@ function MemberLogin({ onLogin }) {
           <div className="auth-story-brand"><TvkLeaderMark className="story-mark" /><div><strong>TVK FESTIVE DRIVE</strong><small>MEMBER GIFT PORTAL · 2026</small></div></div>
           <p className="auth-story-kicker">A SEASON OF GIVING</p>
           <h2>Joy feels brighter<br />when it's <em>shared.</em></h2>
-          <p className="auth-story-copy">Sign in to choose your festive gifts and follow your collection approval, all in one place.</p>
+          <p className="auth-story-copy">Sign in with the mobile number registered to your member account to choose your festive gifts and follow collection approval.</p>
           <div className="auth-steps">
-            <div><span>01</span><div><strong>Verify your mobile</strong><small>Secure access with a one-time code</small></div></div>
+            <div><span>01</span><div><strong>Enter your mobile</strong><small>Use the number registered to your account</small></div></div>
             <div><span>02</span><div><strong>Choose your gifts</strong><small>Select the two gifts you love</small></div></div>
             <div><span>03</span><div><strong>Track collection</strong><small>See approval and collection details</small></div></div>
           </div>
-          <div className="auth-story-note"><ShieldCheck /><span>Secure member access<br /><small>Your account details stay protected.</small></span></div>
+          <div className="auth-story-note"><Phone /><span>Mobile number login<br /><small>This login does not verify mobile ownership.</small></span></div>
         </section>
         <section className="auth-card">
           <TvkLeaderMark className="brand-mark" />
-          <p className="eyebrow">{step === 'mobile' ? 'MEMBER ACCESS' : 'SECURE VERIFICATION'}</p>
-          <h1>{step === 'mobile' ? 'Member welcome' : 'Verify mobile number'}</h1>
-          <p className="auth-copy">{step === 'mobile' ? 'Sign in or create your account with your mobile number.' : 'Enter the six-digit OTP sent to your mobile.'}</p>
-          {step === 'mobile' ? (
-            <form onSubmit={sendOtp}>
-              <label htmlFor="mobile">Mobile number</label>
-              <div className="phone-field"><Phone /><input id="mobile" inputMode="numeric" maxLength="10" placeholder="9876543210" value={mobile} onChange={e => setMobile(e.target.value.replace(/\D/g, ''))} required /></div>
-              {registrationRequired && <>
-                <p className="registration-note">New account: enter your name and voting location name. Your membership ID will be created automatically after OTP verification.</p>
-                <label htmlFor="full-name">Full name</label>
-                <input id="full-name" maxLength="150" value={fullName} onChange={e => setFullName(e.target.value)} required />
-                <label htmlFor="voting-location-name">Voting location name</label>
-                <input id="voting-location-name" maxLength="150" placeholder="Enter your voting location name" value={votingLocationName} onChange={e => setVotingLocationName(e.target.value)} required />
-              </>}
-              {error && <p className="error">{error}</p>}
-              <button className="primary" disabled={busy || mobile.length !== 10 || (registrationRequired && (fullName.trim().length < 2 || votingLocationName.trim().length < 2))}>{busy ? 'Sending...' : 'Send OTP'}<ChevronRight /></button>
-            </form>
-          ) : (
-            <form onSubmit={verifyOtp}>
-              {message && <p className="success">{message}</p>}
-              {devOtp && <p className="dev-otp">Development OTP: <strong>{devOtp}</strong></p>}
-              <label htmlFor="otp">One-time password</label>
-              <input className="otp-input" id="otp" inputMode="numeric" maxLength="6" placeholder="••••••" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ''))} required />
-              {error && <p className="error">{error}</p>}
-              <button className="primary" disabled={busy || otp.length !== 6}>{busy ? 'Verifying...' : 'Verify & continue'}<ShieldCheck /></button>
-              <button type="button" className="text-button" onClick={() => setStep('mobile')}>Change mobile number</button>
-            </form>
-          )}
+          <p className="eyebrow">MEMBER ACCESS</p>
+          <h1>Member welcome</h1>
+          <p className="auth-copy">Enter the mobile number already registered to your member account.</p>
+          <form onSubmit={login}>
+            <label htmlFor="mobile">Mobile number</label>
+            <div className="phone-field"><Phone /><input id="mobile" inputMode="numeric" maxLength="10" placeholder="9876543210" value={mobile} onChange={e => setMobile(e.target.value.replace(/\D/g, ''))} required /></div>
+            {error && <p className="error">{error}</p>}
+            <button className="primary" disabled={busy || mobile.length !== 10}>{busy ? 'Signing in...' : 'Sign in'}<ChevronRight /></button>
+          </form>
         </section>
       </div>
     </main>

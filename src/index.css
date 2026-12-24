@@ -21,7 +21,6 @@ button { cursor:pointer; }
 .auth-page .phone-field { background:#fff; }
 .auth-page .primary { background:#f2c744;color:#4e1022; }
 .auth-page .primary:hover:not(:disabled) { background:#ffdf71; }
-.auth-page .text-button { color:#ffdf71; }
 .auth-page .brand-mark { color:#f2c744;border-color:#f2c744; }
 .auth-card form { display:grid; gap:12px; }
 .auth-card label { font-size:.78rem;font-weight:800;letter-spacing:.04em;margin-top:4px; }
@@ -35,10 +34,6 @@ button { cursor:pointer; }
 .primary:disabled,.confirm-button:disabled { opacity:.45;cursor:not-allowed; }
 .error { color:#9f2c33!important;font-size:.82rem!important; }
 .success { color:#276342!important;font-size:.82rem!important; }
-.dev-otp { background:#fff4d6;border:1px solid #dac176;padding:10px;text-align:center;color:#725b25;font-size:.82rem; }
-.registration-note { padding:10px;background:#edf6f0;color:var(--green);font-size:.78rem;line-height:1.5; }
-.otp-input { text-align:center;font-size:1.5rem!important;letter-spacing:.38em; }
-.text-button { border:0;background:transparent;color:var(--green);font-weight:700;height:40px; }
 .snow { position:absolute;inset:0;pointer-events:none;overflow:hidden; }
 .snow i { position:absolute;top:-20px;color:rgba(255,255,255,.5);font-size:18px;animation:snow 9s linear infinite; }
 .snow i:nth-child(3n){left:12%;animation-duration:12s}.snow i:nth-child(3n+1){left:37%;animation-duration:8s}.snow i:nth-child(3n+2){left:72%;animation-duration:11s}
@@ -193,7 +188,6 @@ html { scroll-behavior:smooth; }
 .auth-page .primary { min-height:56px;border-radius:9px;box-shadow:0 8px 22px rgba(22,4,11,.2); }
 .auth-page .primary:disabled { box-shadow:none; }
 .auth-page .auth-card input:focus { border-color:#dba926;box-shadow:0 0 0 3px rgba(242,199,68,.2); }
-.auth-page .registration-note { border-radius:8px;background:rgba(255,242,196,.1);color:#fff0c1;border:1px solid rgba(242,199,68,.24); }
 .auth-card { animation:enter-up .65s cubic-bezier(.2,.75,.25,1) both; }
 @media(max-width:850px) {
   .auth-shell { width:min(560px,100%);grid-template-columns:1fr;gap:30px;padding:20px 0; }
