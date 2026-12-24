@@ -88,16 +88,27 @@ function TvkLeaderMark({ className = '' }) {
 
 function MemberLogin({ onLogin }) {
   const [mobile, setMobile] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [votingLocationName, setVotingLocationName] = useState('');
+  const [registrationRequired, setRegistrationRequired] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function login(e) {
     e.preventDefault(); setBusy(true); setError('');
     try {
-      await api.post('/auth/login', { mobile });
+      await api.post('/auth/login', {
+        mobile,
+        ...(registrationRequired ? { fullName, votingLocationName } : {})
+      });
       onLogin();
     } catch (err) {
-      setError(err.response?.data?.error || 'Unable to sign in.');
+      if (err.response?.data?.code === 'REGISTRATION_REQUIRED') {
+        setRegistrationRequired(true);
+        setError('');
+      } else {
+        setError(err.response?.data?.error || 'Unable to sign in.');
+      }
     }
     finally { setBusy(false); }
   }
@@ -110,9 +121,9 @@ function MemberLogin({ onLogin }) {
           <div className="auth-story-brand"><TvkLeaderMark className="story-mark" /><div><strong>TVK FESTIVE DRIVE</strong><small>MEMBER GIFT PORTAL · 2026</small></div></div>
           <p className="auth-story-kicker">A SEASON OF GIVING</p>
           <h2>Joy feels brighter<br />when it's <em>shared.</em></h2>
-          <p className="auth-story-copy">Sign in with the mobile number registered to your member account to choose your festive gifts and follow collection approval.</p>
+          <p className="auth-story-copy">Sign in or create your member account with your mobile number to choose your festive gifts and follow collection approval.</p>
           <div className="auth-steps">
-            <div><span>01</span><div><strong>Enter your mobile</strong><small>Use the number registered to your account</small></div></div>
+            <div><span>01</span><div><strong>Enter your mobile</strong><small>Sign in or create an account</small></div></div>
             <div><span>02</span><div><strong>Choose your gifts</strong><small>Select the two gifts you love</small></div></div>
             <div><span>03</span><div><strong>Track collection</strong><small>See approval and collection details</small></div></div>
           </div>
@@ -122,12 +133,18 @@ function MemberLogin({ onLogin }) {
           <TvkLeaderMark className="brand-mark" />
           <p className="eyebrow">MEMBER ACCESS</p>
           <h1>Member welcome</h1>
-          <p className="auth-copy">Enter the mobile number already registered to your member account.</p>
+          <p className="auth-copy">{registrationRequired ? 'Add your details to create your member account.' : 'Enter your mobile number to sign in or create an account.'}</p>
           <form onSubmit={login}>
             <label htmlFor="mobile">Mobile number</label>
-            <div className="phone-field"><Phone /><input id="mobile" inputMode="numeric" maxLength="10" placeholder="9876543210" value={mobile} onChange={e => setMobile(e.target.value.replace(/\D/g, ''))} required /></div>
+            <div className="phone-field"><Phone /><input id="mobile" inputMode="numeric" maxLength="10" placeholder="9876543210" value={mobile} onChange={e => { setMobile(e.target.value.replace(/\D/g, '')); setRegistrationRequired(false); setFullName(''); setVotingLocationName(''); setError(''); }} required /></div>
+            {registrationRequired && <>
+              <label htmlFor="full-name">Full name</label>
+              <input id="full-name" maxLength="150" value={fullName} onChange={e => setFullName(e.target.value)} required />
+              <label htmlFor="voting-location-name">Voting location name</label>
+              <input id="voting-location-name" maxLength="150" placeholder="Enter your voting location name" value={votingLocationName} onChange={e => setVotingLocationName(e.target.value)} required />
+            </>}
             {error && <p className="error">{error}</p>}
-            <button className="primary" disabled={busy || mobile.length !== 10}>{busy ? 'Signing in...' : 'Sign in'}<ChevronRight /></button>
+            <button className="primary" disabled={busy || mobile.length !== 10 || (registrationRequired && (fullName.trim().length < 2 || votingLocationName.trim().length < 2))}>{busy ? 'Please wait...' : registrationRequired ? 'Create account & sign in' : 'Sign in'}<ChevronRight /></button>
           </form>
         </section>
       </div>
